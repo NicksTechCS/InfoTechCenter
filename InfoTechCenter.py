@@ -17,20 +17,29 @@ def create_welcome_screen():
     y = (screen_height - window_height) // 2
     root.geometry(f"{window_width}x{window_height}+{x}+{y}")
     
-    root.configure(bg="#0a0a0a")
+    # Rainforest color palette
+    BG_COLOR = "#0d1f1a"          # Deep forest green
+    CARD_BG = "#143028"           # Slightly lighter green
+    TEXT_MAIN = "#e8f5e9"         # Soft off-white / mint
+    TEXT_SECONDARY = "#a8d5c0"    # Soft sage
+    ACCENT = "#7dcea0"            # Calm leaf green
+    BUTTON_BG = "#1a6b4f"         # Moss green
+    BUTTON_HOVER = "#145a42"
+    
+    root.configure(bg=BG_COLOR)
     root.bind("<Escape>", lambda e: root.destroy())
     root.resizable(True, True)
 
     # ---------- INPUT SECTION ----------
-    input_frame = tk.Frame(root, bg="#0a0a0a")
+    input_frame = tk.Frame(root, bg=BG_COLOR)
     input_frame.pack(expand=True)
 
     title = tk.Label(
         input_frame,
         text="Enter Names",
         font=("Helvetica", 36, "bold"),
-        fg="#ffffff",
-        bg="#0a0a0a"
+        fg=TEXT_MAIN,
+        bg=BG_COLOR
     )
     title.pack(pady=(0, 40))
 
@@ -39,8 +48,8 @@ def create_welcome_screen():
         input_frame,
         text="Driver's Name:",
         font=("Helvetica", 16),
-        fg="#aaaaaa",
-        bg="#0a0a0a"
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
     ).pack()
 
     driver_entry = tk.Entry(
@@ -48,10 +57,13 @@ def create_welcome_screen():
         font=("Helvetica", 20),
         width=20,
         justify="center",
-        bg="#1a1a1a",
-        fg="#ffffff",
-        insertbackground="#ffffff",
-        relief="flat"
+        bg=CARD_BG,
+        fg=TEXT_MAIN,
+        insertbackground=TEXT_MAIN,
+        relief="flat",
+        highlightthickness=1,
+        highlightbackground=ACCENT,
+        highlightcolor=ACCENT
     )
     driver_entry.pack(pady=10)
     driver_entry.focus()
@@ -61,8 +73,8 @@ def create_welcome_screen():
         input_frame,
         text="Passengers (separate with commas):",
         font=("Helvetica", 16),
-        fg="#aaaaaa",
-        bg="#0a0a0a"
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
     ).pack(pady=(30, 0))
 
     passengers_entry = tk.Entry(
@@ -70,22 +82,25 @@ def create_welcome_screen():
         font=("Helvetica", 18),
         width=30,
         justify="center",
-        bg="#1a1a1a",
-        fg="#ffffff",
-        insertbackground="#ffffff",
-        relief="flat"
+        bg=CARD_BG,
+        fg=TEXT_MAIN,
+        insertbackground=TEXT_MAIN,
+        relief="flat",
+        highlightthickness=1,
+        highlightbackground=ACCENT,
+        highlightcolor=ACCENT
     )
     passengers_entry.pack(pady=10)
 
     # ---------- WELCOME SCREEN ----------
-    welcome_frame = tk.Frame(root, bg="#0a0a0a")
+    welcome_frame = tk.Frame(root, bg=BG_COLOR)
 
     welcome_title = tk.Label(
         welcome_frame,
         text="Welcome Aboard",
         font=("Helvetica", 42, "bold"),
-        fg="#ffffff",
-        bg="#0a0a0a"
+        fg=TEXT_MAIN,
+        bg=BG_COLOR
     )
     welcome_title.pack(pady=(40, 15))
 
@@ -93,8 +108,8 @@ def create_welcome_screen():
         welcome_frame,
         text="",
         font=("Helvetica", 24),
-        fg="#66ccff",
-        bg="#0a0a0a"
+        fg=ACCENT,
+        bg=BG_COLOR
     )
     driver_label.pack(pady=8)
 
@@ -102,53 +117,50 @@ def create_welcome_screen():
         welcome_frame,
         text="Passengers",
         font=("Helvetica", 16),
-        fg="#888888",
-        bg="#0a0a0a"
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
     )
 
     passengers_label = tk.Label(
         welcome_frame,
         text="",
         font=("Helvetica", 20),
-        fg="#ffffff",
-        bg="#0a0a0a"
+        fg=TEXT_MAIN,
+        bg=BG_COLOR
     )
 
     # ----- SEATBELT SECTION -----
-    seatbelt_frame = tk.Frame(welcome_frame, bg="#0a0a0a")
+    seatbelt_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
     seatbelt_frame.pack(pady=25)
 
     seatbelt_status = tk.Label(
         seatbelt_frame,
         text="Seatbelt: Not Fastened",
         font=("Helvetica", 18, "bold"),
-        fg="#ff4444",          # Red when not fastened
-        bg="#0a0a0a"
+        fg="#e57373",              # Soft coral red
+        bg=BG_COLOR
     )
     seatbelt_status.pack(pady=5)
 
-    # Track seatbelt state
     seatbelt_on = tk.BooleanVar(value=False)
 
     def toggle_seatbelt():
         if seatbelt_on.get():
-            # Currently on → turn off
             seatbelt_on.set(False)
-            seatbelt_status.config(text="Seatbelt: Not Fastened", fg="#ff4444")
-            seatbelt_button.config(text="Fasten Seatbelt", bg="#cc3333")
+            seatbelt_status.config(text="Seatbelt: Not Fastened", fg="#e57373")
+            seatbelt_button.config(text="Fasten Seatbelt", bg="#c62828")
         else:
-            # Currently off → turn on
             seatbelt_on.set(True)
-            seatbelt_status.config(text="Seatbelt: Fastened ✓", fg="#44ff66")
-            seatbelt_button.config(text="Unfasten Seatbelt", bg="#228b22")
+            seatbelt_status.config(text="Seatbelt: Fastened ✓", fg="#81c784")
+            seatbelt_button.config(text="Unfasten Seatbelt", bg="#2e7d32")
 
     seatbelt_button = tk.Button(
         seatbelt_frame,
         text="Fasten Seatbelt",
         font=("Helvetica", 14, "bold"),
-        bg="#cc3333",
+        bg="#c62828",
         fg="white",
-        activebackground="#aa2222",
+        activebackground="#b71c1c",
         activeforeground="white",
         relief="flat",
         padx=20,
@@ -162,8 +174,8 @@ def create_welcome_screen():
         welcome_frame,
         text="",
         font=("Helvetica", 15),
-        fg="#aaaaaa",
-        bg="#0a0a0a"
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
     )
     time_label.pack(pady=20)
 
@@ -193,8 +205,8 @@ def create_welcome_screen():
                 welcome_frame,
                 text="No passengers today",
                 font=("Helvetica", 16),
-                fg="#666666",
-                bg="#0a0a0a"
+                fg=TEXT_SECONDARY,
+                bg=BG_COLOR
             )
             no_passengers.pack(pady=10)
 
@@ -205,9 +217,9 @@ def create_welcome_screen():
         input_frame,
         text="Start",
         font=("Helvetica", 16, "bold"),
-        bg="#1a73e8",
+        bg=BUTTON_BG,
         fg="white",
-        activebackground="#1557b0",
+        activebackground=BUTTON_HOVER,
         activeforeground="white",
         relief="flat",
         padx=30,
@@ -223,8 +235,8 @@ def create_welcome_screen():
         root,
         text="Press ESC to exit",
         font=("Helvetica", 11),
-        fg="#444444",
-        bg="#0a0a0a"
+        fg="#5d8a76",
+        bg=BG_COLOR
     )
     exit_hint.pack(side="bottom", pady=15)
 
