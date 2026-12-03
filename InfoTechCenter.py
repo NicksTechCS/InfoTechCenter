@@ -5,12 +5,12 @@ def create_welcome_screen():
     root = tk.Tk()
     root.title("Car Welcome Screen")
     
-    # Window size (you can change these numbers)
+    # Window size
     window_width = 900
-    window_height = 650
+    window_height = 700
     root.geometry(f"{window_width}x{window_height}")
     
-    # Center the window on the screen
+    # Center the window
     screen_width = root.winfo_screenwidth()
     screen_height = root.winfo_screenheight()
     x = (screen_width - window_width) // 2
@@ -19,7 +19,7 @@ def create_welcome_screen():
     
     root.configure(bg="#0a0a0a")
     root.bind("<Escape>", lambda e: root.destroy())
-    root.resizable(True, True)  # Allow resizing
+    root.resizable(True, True)
 
     # ---------- INPUT SECTION ----------
     input_frame = tk.Frame(root, bg="#0a0a0a")
@@ -77,7 +77,7 @@ def create_welcome_screen():
     )
     passengers_entry.pack(pady=10)
 
-    # ---------- WELCOME SCREEN (hidden at first) ----------
+    # ---------- WELCOME SCREEN ----------
     welcome_frame = tk.Frame(root, bg="#0a0a0a")
 
     welcome_title = tk.Label(
@@ -87,7 +87,7 @@ def create_welcome_screen():
         fg="#ffffff",
         bg="#0a0a0a"
     )
-    welcome_title.pack(pady=(60, 20))
+    welcome_title.pack(pady=(40, 15))
 
     driver_label = tk.Label(
         welcome_frame,
@@ -96,7 +96,7 @@ def create_welcome_screen():
         fg="#66ccff",
         bg="#0a0a0a"
     )
-    driver_label.pack(pady=10)
+    driver_label.pack(pady=8)
 
     passengers_title = tk.Label(
         welcome_frame,
@@ -114,6 +114,50 @@ def create_welcome_screen():
         bg="#0a0a0a"
     )
 
+    # ----- SEATBELT SECTION -----
+    seatbelt_frame = tk.Frame(welcome_frame, bg="#0a0a0a")
+    seatbelt_frame.pack(pady=25)
+
+    seatbelt_status = tk.Label(
+        seatbelt_frame,
+        text="Seatbelt: Not Fastened",
+        font=("Helvetica", 18, "bold"),
+        fg="#ff4444",          # Red when not fastened
+        bg="#0a0a0a"
+    )
+    seatbelt_status.pack(pady=5)
+
+    # Track seatbelt state
+    seatbelt_on = tk.BooleanVar(value=False)
+
+    def toggle_seatbelt():
+        if seatbelt_on.get():
+            # Currently on → turn off
+            seatbelt_on.set(False)
+            seatbelt_status.config(text="Seatbelt: Not Fastened", fg="#ff4444")
+            seatbelt_button.config(text="Fasten Seatbelt", bg="#cc3333")
+        else:
+            # Currently off → turn on
+            seatbelt_on.set(True)
+            seatbelt_status.config(text="Seatbelt: Fastened ✓", fg="#44ff66")
+            seatbelt_button.config(text="Unfasten Seatbelt", bg="#228b22")
+
+    seatbelt_button = tk.Button(
+        seatbelt_frame,
+        text="Fasten Seatbelt",
+        font=("Helvetica", 14, "bold"),
+        bg="#cc3333",
+        fg="white",
+        activebackground="#aa2222",
+        activeforeground="white",
+        relief="flat",
+        padx=20,
+        pady=6,
+        command=toggle_seatbelt
+    )
+    seatbelt_button.pack(pady=10)
+
+    # Time
     time_label = tk.Label(
         welcome_frame,
         text="",
@@ -121,7 +165,7 @@ def create_welcome_screen():
         fg="#aaaaaa",
         bg="#0a0a0a"
     )
-    time_label.pack(pady=35)
+    time_label.pack(pady=20)
 
     def update_time():
         current_time = datetime.now().strftime("%A, %B %d  •  %I:%M %p")
@@ -135,16 +179,13 @@ def create_welcome_screen():
         if not driver_name:
             driver_name = "Driver"
 
-        # Hide input screen
         input_frame.pack_forget()
-
-        # Show welcome screen
         welcome_frame.pack(expand=True)
 
         driver_label.config(text=f"Driver: {driver_name}")
 
         if passengers_text:
-            passengers_title.pack(pady=(20, 5))
+            passengers_title.pack(pady=(15, 5))
             passengers_label.config(text=passengers_text)
             passengers_label.pack()
         else:
@@ -155,7 +196,7 @@ def create_welcome_screen():
                 fg="#666666",
                 bg="#0a0a0a"
             )
-            no_passengers.pack(pady=12)
+            no_passengers.pack(pady=10)
 
         update_time()
 
@@ -175,7 +216,6 @@ def create_welcome_screen():
     )
     start_button.pack(pady=40)
 
-    # Press Enter to start
     root.bind("<Return>", lambda event: show_welcome())
 
     # Exit hint
@@ -186,7 +226,7 @@ def create_welcome_screen():
         fg="#444444",
         bg="#0a0a0a"
     )
-    exit_hint.pack(side="bottom", pady=20)
+    exit_hint.pack(side="bottom", pady=15)
 
     root.mainloop()
 
