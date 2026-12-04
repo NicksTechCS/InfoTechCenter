@@ -72,7 +72,7 @@ def create_welcome_screen():
         fg=TEXT_MAIN,
         bg=BG_COLOR
     )
-    welcome_title.pack(pady=(50, 10))
+    welcome_title.pack(pady=(40, 8))
 
     subtitle = tk.Label(
         welcome_frame,
@@ -81,9 +81,8 @@ def create_welcome_screen():
         fg=ACCENT,
         bg=BG_COLOR
     )
-    subtitle.pack(pady=(0, 15))
+    subtitle.pack(pady=(0, 8))
 
-    # New "Drive Safe" message
     drive_safe_label = tk.Label(
         welcome_frame,
         text="Drive Safe",
@@ -91,7 +90,63 @@ def create_welcome_screen():
         fg=TEXT_SECONDARY,
         bg=BG_COLOR
     )
-    drive_safe_label.pack(pady=(0, 25))
+    drive_safe_label.pack(pady=(0, 20))
+
+    # ----- Change Driver (discreet) -----
+    change_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
+    change_frame.pack(pady=(0, 15))
+
+    def show_name_entry():
+        change_button.pack_forget()
+        name_entry.pack(side="left", padx=(0, 8))
+        confirm_button.pack(side="left")
+        name_entry.focus()
+
+    def update_name():
+        new_name = name_entry.get().strip()
+        if new_name:
+            welcome_title.config(text=f"Hi {new_name}")
+        name_entry.pack_forget()
+        confirm_button.pack_forget()
+        change_button.pack()
+
+    change_button = tk.Button(
+        change_frame,
+        text="Not Nick?",
+        font=("Helvetica", 11),
+        fg="#5d8a76",
+        bg=BG_COLOR,
+        activebackground=BG_COLOR,
+        activeforeground=ACCENT,
+        relief="flat",
+        bd=0,
+        cursor="hand2",
+        command=show_name_entry
+    )
+    change_button.pack()
+
+    name_entry = tk.Entry(
+        change_frame,
+        font=("Helvetica", 14),
+        width=14,
+        justify="center",
+        bg="#143028",
+        fg=TEXT_MAIN,
+        insertbackground=TEXT_MAIN,
+        relief="flat"
+    )
+
+    confirm_button = tk.Button(
+        change_frame,
+        text="✓",
+        font=("Helvetica", 12, "bold"),
+        fg=TEXT_MAIN,
+        bg="#1a6b4f",
+        activebackground="#145a42",
+        relief="flat",
+        padx=8,
+        command=update_name
+    )
 
     # Seatbelt section
     seatbelt_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
@@ -141,7 +196,7 @@ def create_welcome_screen():
         fg=TEXT_SECONDARY,
         bg=BG_COLOR
     )
-    time_label.pack(pady=25)
+    time_label.pack(pady=20)
 
     def update_time():
         current_time = datetime.now().strftime("%A, %B %d  •  %I:%M:%S %p")
