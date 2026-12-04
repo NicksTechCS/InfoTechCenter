@@ -1,35 +1,39 @@
+
 import tkinter as tk
+from tkinter import ttk
 from datetime import datetime
+
 
 def create_welcome_screen():
     root = tk.Tk()
     root.title("Car Welcome Screen")
-    
+
     # Window size
     window_width = 900
     window_height = 650
     root.geometry(f"{window_width}x{window_height}")
-    
-    # Center the window
+
+    # Center window
     screen_width = root.winfo_screenwidth()
     screen_height = root.winfo_screenheight()
     x = (screen_width - window_width) // 2
     y = (screen_height - window_height) // 2
     root.geometry(f"{window_width}x{window_height}+{x}+{y}")
-    
+
     # Rainforest color palette
     BG_COLOR = "#0d1f1a"
     TEXT_MAIN = "#e8f5e9"
     TEXT_SECONDARY = "#a8d5c0"
     ACCENT = "#7dcea0"
-    
+
     root.configure(bg=BG_COLOR)
     root.bind("<Escape>", lambda e: root.destroy())
     root.resizable(True, True)
 
     # ======================
-    # STARTUP / SAFETY CHECK
+    # STARTUP SCREEN
     # ======================
+
     startup_frame = tk.Frame(root, bg=BG_COLOR)
     startup_frame.pack(expand=True)
 
@@ -60,9 +64,44 @@ def create_welcome_screen():
     )
     progress_label.pack(pady=10)
 
+    # Loading bar style
+    style = ttk.Style()
+    style.theme_use("clam")
+
+    style.configure(
+        "Green.Horizontal.TProgressbar",
+        troughcolor="#143028",
+        background=ACCENT,
+        thickness=18,
+        bordercolor="#143028",
+        lightcolor=ACCENT,
+        darkcolor=ACCENT
+    )
+
+    # Loading bar
+    loading_bar = ttk.Progressbar(
+        startup_frame,
+        style="Green.Horizontal.TProgressbar",
+        orient="horizontal",
+        length=450,
+        mode="determinate",
+        maximum=100
+    )
+    loading_bar.pack(pady=25)
+
+    loading_percentage = tk.Label(
+        startup_frame,
+        text="0%",
+        font=("Helvetica", 14, "bold"),
+        fg=ACCENT,
+        bg=BG_COLOR
+    )
+    loading_percentage.pack()
+
     # ======================
     # MAIN WELCOME SCREEN
     # ======================
+
     welcome_frame = tk.Frame(root, bg=BG_COLOR)
 
     welcome_title = tk.Label(
@@ -72,27 +111,9 @@ def create_welcome_screen():
         fg=TEXT_MAIN,
         bg=BG_COLOR
     )
-    welcome_title.pack(pady=(40, 8))
+    welcome_title.pack(pady=(40, 5))
 
-    subtitle = tk.Label(
-        welcome_frame,
-        text="Welcome Aboard",
-        font=("Helvetica", 22),
-        fg=ACCENT,
-        bg=BG_COLOR
-    )
-    subtitle.pack(pady=(0, 8))
-
-    drive_safe_label = tk.Label(
-        welcome_frame,
-        text="Drive Safe",
-        font=("Helvetica", 18),
-        fg=TEXT_SECONDARY,
-        bg=BG_COLOR
-    )
-    drive_safe_label.pack(pady=(0, 20))
-
-    # ----- Change Driver (discreet) -----
+    # Change Driver - directly underneath name
     change_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
     change_frame.pack(pady=(0, 15))
 
@@ -104,8 +125,10 @@ def create_welcome_screen():
 
     def update_name():
         new_name = name_entry.get().strip()
+
         if new_name:
             welcome_title.config(text=f"Hi {new_name}")
+
         name_entry.pack_forget()
         confirm_button.pack_forget()
         change_button.pack()
@@ -148,7 +171,29 @@ def create_welcome_screen():
         command=update_name
     )
 
-    # Seatbelt section
+    # Subtitle
+    subtitle = tk.Label(
+        welcome_frame,
+        text="Welcome Aboard",
+        font=("Helvetica", 22),
+        fg=ACCENT,
+        bg=BG_COLOR
+    )
+    subtitle.pack(pady=(0, 8))
+
+    drive_safe_label = tk.Label(
+        welcome_frame,
+        text="Drive Safe",
+        font=("Helvetica", 18),
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
+    )
+    drive_safe_label.pack(pady=(0, 20))
+
+    # ======================
+    # SEATBELT SECTION
+    # ======================
+
     seatbelt_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
     seatbelt_frame.pack(pady=15)
 
@@ -166,12 +211,29 @@ def create_welcome_screen():
     def toggle_seatbelt():
         if seatbelt_on.get():
             seatbelt_on.set(False)
-            seatbelt_status.config(text="Seatbelt: Not Fastened", fg="#e57373")
-            seatbelt_button.config(text="Fasten Seatbelt", bg="#c62828")
+
+            seatbelt_status.config(
+                text="Seatbelt: Not Fastened",
+                fg="#e57373"
+            )
+
+            seatbelt_button.config(
+                text="Fasten Seatbelt",
+                bg="#c62828"
+            )
+
         else:
             seatbelt_on.set(True)
-            seatbelt_status.config(text="Seatbelt: Fastened ✓", fg="#81c784")
-            seatbelt_button.config(text="Unfasten Seatbelt", bg="#2e7d32")
+
+            seatbelt_status.config(
+                text="Seatbelt: Fastened ✓",
+                fg="#81c784"
+            )
+
+            seatbelt_button.config(
+                text="Unfasten Seatbelt",
+                bg="#2e7d32"
+            )
 
     seatbelt_button = tk.Button(
         seatbelt_frame,
@@ -188,7 +250,10 @@ def create_welcome_screen():
     )
     seatbelt_button.pack(pady=10)
 
-    # Time with seconds
+    # ======================
+    # LIVE CLOCK
+    # ======================
+
     time_label = tk.Label(
         welcome_frame,
         text="",
@@ -199,7 +264,10 @@ def create_welcome_screen():
     time_label.pack(pady=20)
 
     def update_time():
-        current_time = datetime.now().strftime("%A, %B %d  •  %I:%M:%S %p")
+        current_time = datetime.now().strftime(
+            "%A, %B %d  •  %I:%M:%S %p"
+        )
+
         time_label.config(text=current_time)
         root.after(1000, update_time)
 
@@ -216,6 +284,7 @@ def create_welcome_screen():
     # ======================
     # STARTUP SEQUENCE
     # ======================
+
     messages = [
         ("Checking sensors...", "Engine • Brakes • Tires"),
         ("Verifying safety systems...", "Airbags • ABS • Stability Control"),
@@ -225,19 +294,51 @@ def create_welcome_screen():
     ]
 
     def run_startup(index=0):
+
         if index < len(messages):
+
             main_text, sub_text = messages[index]
+
             status_label.config(text=main_text)
             progress_label.config(text=sub_text)
-            root.after(1400, lambda: run_startup(index + 1))
+
+            # Smooth loading animation
+            start_value = index * 20
+            end_value = (index + 1) * 20
+
+            def animate_progress(value=start_value):
+
+                if value <= end_value:
+
+                    loading_bar["value"] = value
+
+                    loading_percentage.config(
+                        text=f"{int(value)}%"
+                    )
+
+                    root.after(
+                        25,
+                        lambda: animate_progress(value + 1)
+                    )
+
+                else:
+                    root.after(
+                        200,
+                        lambda: run_startup(index + 1)
+                    )
+
+            animate_progress()
+
         else:
             startup_frame.pack_forget()
             welcome_frame.pack(expand=True)
             update_time()
 
+    # Start startup animation
     run_startup()
 
     root.mainloop()
+
 
 if __name__ == "__main__":
     create_welcome_screen()
