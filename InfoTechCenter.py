@@ -27,11 +27,44 @@ def create_welcome_screen():
     root.bind("<Escape>", lambda e: root.destroy())
     root.resizable(True, True)
 
-    # ---------- WELCOME SCREEN ----------
-    welcome_frame = tk.Frame(root, bg=BG_COLOR)
-    welcome_frame.pack(expand=True)
+    # ======================
+    # STARTUP / SAFETY CHECK
+    # ======================
+    startup_frame = tk.Frame(root, bg=BG_COLOR)
+    startup_frame.pack(expand=True)
 
-    # Main greeting
+    startup_title = tk.Label(
+        startup_frame,
+        text="Initializing Systems",
+        font=("Helvetica", 32, "bold"),
+        fg=TEXT_MAIN,
+        bg=BG_COLOR
+    )
+    startup_title.pack(pady=(80, 20))
+
+    status_label = tk.Label(
+        startup_frame,
+        text="Checking sensors...",
+        font=("Helvetica", 18),
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
+    )
+    status_label.pack(pady=15)
+
+    progress_label = tk.Label(
+        startup_frame,
+        text="",
+        font=("Helvetica", 14),
+        fg=ACCENT,
+        bg=BG_COLOR
+    )
+    progress_label.pack(pady=10)
+
+    # ======================
+    # MAIN WELCOME SCREEN
+    # ======================
+    welcome_frame = tk.Frame(root, bg=BG_COLOR)
+
     welcome_title = tk.Label(
         welcome_frame,
         text="Hi Nick",
@@ -50,7 +83,7 @@ def create_welcome_screen():
     )
     subtitle.pack(pady=(0, 30))
 
-    # ----- SEATBELT SECTION -----
+    # Seatbelt section
     seatbelt_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
     seatbelt_frame.pack(pady=20)
 
@@ -101,14 +134,11 @@ def create_welcome_screen():
     time_label.pack(pady=30)
 
     def update_time():
-        # Shows hours, minutes, AND seconds
         current_time = datetime.now().strftime("%A, %B %d  •  %I:%M:%S %p")
         time_label.config(text=current_time)
-        root.after(1000, update_time)  # Update every second
+        root.after(1000, update_time)
 
-    update_time()
-
-    # Exit hint
+    # Exit hint (shared)
     exit_hint = tk.Label(
         root,
         text="Press ESC to exit",
@@ -117,6 +147,33 @@ def create_welcome_screen():
         bg=BG_COLOR
     )
     exit_hint.pack(side="bottom", pady=15)
+
+    # ======================
+    # STARTUP SEQUENCE
+    # ======================
+    messages = [
+        ("Checking sensors...", "Engine • Brakes • Tires"),
+        ("Verifying safety systems...", "Airbags • ABS • Stability Control"),
+        ("Scanning environment...", "Cameras • Radar • Proximity Sensors"),
+        ("Preparing driver assistance...", "Lane Keep • Adaptive Cruise"),
+        ("All systems ready", "Your drive will be as safe as possible")
+    ]
+
+    def run_startup(index=0):
+        if index < len(messages):
+            main_text, sub_text = messages[index]
+            status_label.config(text=main_text)
+            progress_label.config(text=sub_text)
+            # Move to next message after 1.4 seconds
+            root.after(1400, lambda: run_startup(index + 1))
+        else:
+            # Startup finished → switch to welcome screen
+            startup_frame.pack_forget()
+            welcome_frame.pack(expand=True)
+            update_time()
+
+    # Start the sequence
+    run_startup()
 
     root.mainloop()
 
