@@ -72,7 +72,7 @@ def create_welcome_screen():
         fg=TEXT_MAIN,
         bg=BG_COLOR
     )
-    welcome_title.pack(pady=(60, 10))
+    welcome_title.pack(pady=(50, 10))
 
     subtitle = tk.Label(
         welcome_frame,
@@ -81,11 +81,21 @@ def create_welcome_screen():
         fg=ACCENT,
         bg=BG_COLOR
     )
-    subtitle.pack(pady=(0, 30))
+    subtitle.pack(pady=(0, 15))
+
+    # New "Drive Safe" message
+    drive_safe_label = tk.Label(
+        welcome_frame,
+        text="Drive Safe",
+        font=("Helvetica", 18),
+        fg=TEXT_SECONDARY,
+        bg=BG_COLOR
+    )
+    drive_safe_label.pack(pady=(0, 25))
 
     # Seatbelt section
     seatbelt_frame = tk.Frame(welcome_frame, bg=BG_COLOR)
-    seatbelt_frame.pack(pady=20)
+    seatbelt_frame.pack(pady=15)
 
     seatbelt_status = tk.Label(
         seatbelt_frame,
@@ -131,14 +141,14 @@ def create_welcome_screen():
         fg=TEXT_SECONDARY,
         bg=BG_COLOR
     )
-    time_label.pack(pady=30)
+    time_label.pack(pady=25)
 
     def update_time():
         current_time = datetime.now().strftime("%A, %B %d  •  %I:%M:%S %p")
         time_label.config(text=current_time)
         root.after(1000, update_time)
 
-    # Exit hint (shared)
+    # Exit hint
     exit_hint = tk.Label(
         root,
         text="Press ESC to exit",
@@ -164,15 +174,12 @@ def create_welcome_screen():
             main_text, sub_text = messages[index]
             status_label.config(text=main_text)
             progress_label.config(text=sub_text)
-            # Move to next message after 1.4 seconds
             root.after(1400, lambda: run_startup(index + 1))
         else:
-            # Startup finished → switch to welcome screen
             startup_frame.pack_forget()
             welcome_frame.pack(expand=True)
             update_time()
 
-    # Start the sequence
     run_startup()
 
     root.mainloop()
