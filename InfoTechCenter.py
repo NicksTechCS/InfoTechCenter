@@ -1,20 +1,22 @@
 # gasoline_screen_gui.py
-# Pretend car gasoline screen that pops up as a window
+# Pretend car gasoline screen with sensor check + extra info
 
 import tkinter as tk
 from tkinter import ttk, messagebox
+import time
 
 
 class GasolineScreen:
-    def __init__(self, tank_capacity=15.0, current_fuel=10.5, mpg=28.0):
+    def __init__(self, tank_capacity=15.0, current_fuel=10.5, mpg=28.0, fill_side="Right"):
         self.tank_capacity = tank_capacity
         self.current_fuel = current_fuel
         self.mpg = mpg
+        self.fill_side = fill_side  # "Left" or "Right"
 
     def fuel_percent(self):
         return (self.current_fuel / self.tank_capacity) * 100
 
-    def estimated_range(self):
+    def miles_to_empty(self):
         return self.current_fuel * self.mpg
 
     def needs_refuel(self, threshold=20):
@@ -23,139 +25,178 @@ class GasolineScreen:
     def gallons_to_full(self):
         return max(0, self.tank_capacity - self.current_fuel)
 
-    def show_popup(self, gas_price=None):
-        # Create the main window
+    def cost_per_mile(self, gas_price):
+        if self.mpg <= 0:
+            return 0
+        return gas_price / self.mpg
+
+    def show_popup(self, gas_price=3.49):
+        # ---------- Main Window ----------
         root = tk.Tk()
         root.title("Car Fuel Screen")
-        root.geometry("420x380")
+        root.geometry("520x580")          # bigger window
         root.resizable(False, False)
-        root.configure(bg="#1a1a1a")  # dark background like a car screen
+        root.configure(bg="#1a1a1a")
 
-        # Center the window on screen
+        # Center on screen
         root.update_idletasks()
-        x = (root.winfo_screenwidth() // 2) - (420 // 2)
-        y = (root.winfo_screenheight() // 2) - (380 // 2)
+        x = (root.winfo_screenwidth() // 2) - (520 // 2)
+        y = (root.winfo_screenheight() // 2) - (580 // 2)
         root.geometry(f"+{x}+{y}")
+
+        # ---------- Startup Sensor Check ----------
+        startup_frame = tk.Frame(root, bg="#1a1a1a")
+        startup_frame.pack(expand=True, fill="both")
+
+        sensor_label = tk.Label(
+            startup_frame,
+            text="Checking Gasoline Sensor...",
+            font=("Segoe UI", 16),
+            fg="#00ccff",
+            bg="#1a1a1a"
+        )
+        sensor_label.pack(expand=True)
+
+        root.update()
+        time.sleep(1.4)          # short delay so it feels real
+
+        # Clear startup screen
+        startup_frame.destroy()
+
+        # ---------- Main Content ----------
+        main_frame = tk.Frame(root, bg="#1a1a1a")
+        main_frame.pack(expand=True, fill="both", padx=20, pady=15)
 
         # Title
         title = tk.Label(
-            root,
+            main_frame,
             text="⛽  GASOLINE",
-            font=("Segoe UI", 18, "bold"),
+            font=("Segoe UI", 20, "bold"),
             fg="#ffffff",
             bg="#1a1a1a"
         )
-        title.pack(pady=(20, 10))
+        title.pack(pady=(5, 8))
 
-        # Fuel percentage (big number)
+        # Big percentage
         percent = self.fuel_percent()
-        percent_color = "#ff4444" if percent < 20 else "#44ff88" if percent > 50 else "#ffaa00"
+        if percent < 20:
+            percent_color = "#ff4444"
+        elif percent < 40:
+            percent_color = "#ffaa00"
+        else:
+            percent_color = "#44ff88"
 
         percent_label = tk.Label(
-            root,
+            main_frame,
             text=f"{percent:.0f}%",
-            font=("Segoe UI", 42, "bold"),
+            font=("Segoe UI", 48, "bold"),
             fg=percent_color,
             bg="#1a1a1a"
         )
         percent_label.pack()
 
-        # Progress bar for visual fuel level
+        # Progress bar
         style = ttk.Style()
         style.theme_use("clam")
         style.configure(
             "Fuel.Horizontal.TProgressbar",
             troughcolor="#333333",
             background=percent_color,
-            thickness=22
+            thickness=24
         )
 
         bar = ttk.Progressbar(
-            root,
+            main_frame,
             style="Fuel.Horizontal.TProgressbar",
-            length=300,
+            length=380,
             maximum=100,
             value=percent
         )
-        bar.pack(pady=15)
+        bar.pack(pady=12)
 
-        # Info frame
-        info_frame = tk.Frame(root, bg="#1a1a1a")
-        info_frame.pack(pady=10)
+        # Info section
+        info_frame = tk.Frame(main_frame, bg="#1a1a1a")
+        info_frame.pack(pady=10, fill="x")
 
-        def add_row(label, value):
+        def add_row(label, value, value_color="#ffffff"):
             row = tk.Frame(info_frame, bg="#1a1a1a")
-            row.pack(fill="x", pady=3)
-            tk.Label(row, text=label, font=("Segoe UI", 11), fg="#aaaaaa", bg="#1a1a1a", width=16, anchor="w").pack(side="left")
-            tk.Label(row, text=value, font=("Segoe UI", 11, "bold"), fg="#ffffff", bg="#1a1a1a", anchor="w").pack(side="left")
+            row.pack(fill="x", pady=4)
+            tk.Label(
+                row, text=label, font=("Segoe UI", 12),
+                fg="#aaaaaa", bg="#1a1a1a", width=18, anchor="w"
+            ).pack(side="left")
+            tk.Label(
+                row, text=value, font=("Segoe UI", 12, "bold"),
+                fg=value_color, bg="#1a1a1a", anchor="w"
+            ).pack(side="left")
 
         add_row("Fuel Level", f"{self.current_fuel:.1f} / {self.tank_capacity:.1f} gal")
-        add_row("Est. Range", f"{self.estimated_range():.0f} miles")
+        add_row("Miles to Empty", f"{self.miles_to_empty():.0f} miles")
         add_row("Avg MPG", f"{self.mpg:.1f}")
+        add_row("Fill-up Side", self.fill_side)
+        add_row("Cost Per Mile", f"${self.cost_per_mile(gas_price):.3f}")
 
-        # Low fuel warning
+        # Cost to fill
+        gallons_needed = self.gallons_to_full()
+        cost_to_fill = gallons_needed * gas_price
+        add_row("Cost to Fill", f"${cost_to_fill:.2f}  ({gallons_needed:.1f} gal)")
+
+        # Low fuel alert
         if self.needs_refuel():
             warning = tk.Label(
-                root,
-                text="⚠  LOW FUEL – Refuel soon",
-                font=("Segoe UI", 12, "bold"),
+                main_frame,
+                text="⚠  LOW FUEL – Please refuel soon",
+                font=("Segoe UI", 13, "bold"),
                 fg="#ff4444",
                 bg="#1a1a1a"
             )
-            warning.pack(pady=8)
+            warning.pack(pady=12)
+
+            # Extra popup alert
+            root.after(300, lambda: messagebox.showwarning(
+                "Low Fuel Alert",
+                f"Fuel is low!\n\nOnly {self.miles_to_empty():.0f} miles remaining.\nPlease refuel soon."
+            ))
         else:
             ok = tk.Label(
-                root,
+                main_frame,
                 text="✓  Fuel level is good",
-                font=("Segoe UI", 12),
+                font=("Segoe UI", 13),
                 fg="#44ff88",
                 bg="#1a1a1a"
             )
-            ok.pack(pady=8)
-
-        # Optional cost to fill
-        if gas_price is not None:
-            gallons_needed = self.gallons_to_full()
-            cost = gallons_needed * gas_price
-            cost_label = tk.Label(
-                root,
-                text=f"To fill: {gallons_needed:.1f} gal  •  ${cost:.2f}",
-                font=("Segoe UI", 10),
-                fg="#cccccc",
-                bg="#1a1a1a"
-            )
-            cost_label.pack(pady=5)
+            ok.pack(pady=12)
 
         # Close button
         close_btn = tk.Button(
-            root,
+            main_frame,
             text="Close",
-            font=("Segoe UI", 11),
+            font=("Segoe UI", 12),
             bg="#333333",
             fg="white",
             activebackground="#555555",
             activeforeground="white",
             relief="flat",
-            padx=20,
-            pady=6,
+            padx=25,
+            pady=8,
             command=root.destroy
         )
-        close_btn.pack(pady=15)
+        close_btn.pack(pady=10)
 
-        # Make the window stay on top a bit (optional)
+        # Keep window on top briefly
         root.attributes("-topmost", True)
-        root.after(100, lambda: root.attributes("-topmost", False))
+        root.after(150, lambda: root.attributes("-topmost", False))
 
         root.mainloop()
 
 
-# --- Run it ---
+# ---------- Run it ----------
 if __name__ == "__main__":
     car = GasolineScreen(
         tank_capacity=15.0,
-        current_fuel=10.5,   # try changing this to 2.5 to see the low fuel warning
-        mpg=28.0
+        current_fuel=10.5,      # change to 2.8 to test low fuel alert
+        mpg=28.0,
+        fill_side="Right"       # or "Left"
     )
 
-    # Open the popup (with optional gas price)
     car.show_popup(gas_price=3.49)
