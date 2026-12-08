@@ -1,5 +1,5 @@
 # gasoline_screen_gui.py
-# Fully simulated car gasoline dashboard (no user coordinate input required)
+# Simulated car gasoline dashboard with custom little icons (no GPS readout)
 
 import math
 import random
@@ -37,7 +37,7 @@ class GasolineScreen:
         self.mpg = max(0.0, float(mpg))
         self.fill_side = fill_side if fill_side in ("Left", "Right") else "Right"
 
-        # Pretend driving & GPS state
+        # Background pretend movement & station scan state
         self.lat = float(start_lat)
         self.lon = float(start_lon)
         self.speed_mph = max(0.0, float(speed_mph))
@@ -63,7 +63,7 @@ class GasolineScreen:
         self.gas_price = 3.49
 
         # Nearby gas station information
-        self.station_name = "Scanning pretend GPS..."
+        self.station_name = "Scanning..."
         self.station_distance = "--"
         self.station_price = self.gas_price
 
@@ -155,6 +155,54 @@ class GasolineScreen:
         self.update_station_display()
 
     # ==========================================
+    # LITTLE ICON DRAWINGS
+    # ==========================================
+
+    def _draw_small_icon(self, canvas, icon_type):
+        canvas.delete("all")
+        if icon_type == "fuel":
+            # Fuel droplet
+            canvas.create_oval(7, 8, 17, 18, fill="#44ff88", outline="")
+            canvas.create_polygon(7, 12, 12, 3, 17, 12, fill="#44ff88", outline="")
+        elif icon_type == "range":
+            # Forward arrow
+            canvas.create_line(3, 11, 17, 11, fill="#66b3ff", width=2)
+            canvas.create_polygon(13, 6, 20, 11, 13, 16, fill="#66b3ff", outline="")
+        elif icon_type == "mpg":
+            # Mini gauge arc + needle
+            canvas.create_arc(3, 4, 21, 22, start=0, extent=180, style="arc", outline="#ffaa00", width=2)
+            canvas.create_line(12, 13, 17, 8, fill="#ffaa00", width=2)
+        elif icon_type == "side":
+            # Left/right tank indicator
+            canvas.create_rectangle(7, 6, 17, 18, outline="#cccccc", width=2)
+            if self.fill_side == "Right":
+                canvas.create_polygon(18, 9, 22, 12, 18, 15, fill="#44ff88", outline="")
+            else:
+                canvas.create_polygon(6, 9, 2, 12, 6, 15, fill="#44ff88", outline="")
+        elif icon_type == "cost_mile":
+            # Coin / dollar tag
+            canvas.create_oval(4, 4, 20, 20, outline="#ffd166", width=2)
+            canvas.create_text(12, 12, text="$", fill="#ffd166", font=("Helvetica", 9, "bold"))
+        elif icon_type == "cost_fill":
+            # Plus badge for topping off tank
+            canvas.create_rectangle(4, 4, 20, 20, outline="#44ff88", width=2)
+            canvas.create_line(12, 7, 12, 17, fill="#44ff88", width=2)
+            canvas.create_line(7, 12, 17, 12, fill="#44ff88", width=2)
+        elif icon_type == "station":
+            # Location pin
+            canvas.create_oval(6, 3, 18, 15, fill="#ff6b6b", outline="")
+            canvas.create_polygon(7, 13, 12, 21, 17, 13, fill="#ff6b6b", outline="")
+        elif icon_type == "distance":
+            # Distance dots
+            canvas.create_oval(4, 10, 8, 14, fill="#66b3ff", outline="")
+            canvas.create_line(8, 12, 16, 12, fill="#aaaaaa", width=2)
+            canvas.create_oval(16, 10, 20, 14, fill="#44ff88", outline="")
+        elif icon_type == "price":
+            # Price tag
+            canvas.create_oval(4, 4, 20, 20, outline="#ffd166", width=2)
+            canvas.create_text(12, 12, text="$", fill="#ffd166", font=("Helvetica", 9, "bold"))
+
+    # ==========================================
     # FUEL GAUGE & CONTROLS
     # ==========================================
 
@@ -215,7 +263,6 @@ class GasolineScreen:
             "Fill-up Side": f"{self.fill_side} ({side_arrow})",
             "Cost Per Mile": f"${self.cost_per_mile():.3f}",
             "Cost to Fill": f"${self.gallons_to_full() * self.gas_price:.2f}",
-            "Pretend GPS": f"{self.lat:.4f}, {self.lon:.4f}",
         }
 
         for name, value in values.items():
@@ -306,7 +353,7 @@ class GasolineScreen:
         self.root = root
         self.last_update = time.monotonic()
 
-        width, height = 600, 820
+        width, height = 600, 780
         root.title("Car Fuel Screen (Simulated)")
         root.geometry(f"{width}x{height}")
         root.configure(bg="#121212")
@@ -360,19 +407,19 @@ class GasolineScreen:
         info = tk.Frame(main, bg="#121212")
         info.pack(fill="x")
 
-        def add_visual_row(icon, name, value):
+        def add_visual_row(icon_type, name, value):
             row = tk.Frame(info, bg="#121212")
-            row.pack(fill="x", pady=3)
+            row.pack(fill="x", pady=4)
 
-            tk.Label(
+            icon_canvas = tk.Canvas(
                 row,
-                text=icon,
-                font=("Helvetica", 13, "bold"),
-                fg="white",
+                width=24,
+                height=24,
                 bg="#121212",
-                width=4,
-                anchor="w",
-            ).pack(side="left")
+                highlightthickness=0,
+            )
+            icon_canvas.pack(side="left", padx=(0, 8))
+            self._draw_small_icon(icon_canvas, icon_type)
 
             tk.Label(
                 row,
@@ -395,38 +442,29 @@ class GasolineScreen:
             value_label.pack(side="left")
             self.info_labels[name] = value_label
 
-        add_visual_row("[F]", "Fuel Level", "")
-        add_visual_row("[M]", "Miles to Empty", "")
-        add_visual_row("[E]", "Average MPG", "")
-        add_visual_row("[S]", "Fill-up Side", "")
-        add_visual_row("[$]", "Cost Per Mile", "")
-        add_visual_row("[+]", "Cost to Fill", "")
-        add_visual_row("[@]", "Pretend GPS", "")
+        add_visual_row("fuel", "Fuel Level", "")
+        add_visual_row("range", "Miles to Empty", "")
+        add_visual_row("mpg", "Average MPG", "")
+        add_visual_row("side", "Fill-up Side", "")
+        add_visual_row("cost_mile", "Cost Per Mile", "")
+        add_visual_row("cost_fill", "Cost to Fill", "")
 
         tk.Frame(main, bg="#444444", height=2).pack(fill="x", pady=10)
 
         tk.Label(
             main,
-            text="NEAREST GAS STATION (AUTO-DETECTED)",
+            text="NEAREST GAS STATION",
             font=("Helvetica", 14, "bold"),
             fg="white",
             bg="#121212",
         ).pack(anchor="w", pady=4)
 
-        add_visual_row("[@]", "Station Name", "Scanning...")
-        add_visual_row("[D]", "Station Distance", "--")
-        add_visual_row("[$]", "Station Price", f"${self.station_price:.2f} / gallon")
-
-        tk.Label(
-            main,
-            text="SIMULATED GPS & PRICES - NO INPUT REQUIRED",
-            font=("Helvetica", 8),
-            fg="#ffaa00",
-            bg="#121212",
-        ).pack(anchor="w", pady=(3, 5))
+        add_visual_row("station", "Station Name", "Scanning...")
+        add_visual_row("distance", "Station Distance", "--")
+        add_visual_row("price", "Station Price", f"${self.station_price:.2f} / gallon")
 
         button_frame = tk.Frame(main, bg="#121212")
-        button_frame.pack(pady=12)
+        button_frame.pack(pady=14)
 
         tk.Button(
             button_frame,
@@ -458,6 +496,9 @@ class GasolineScreen:
         self.update_information()
         self.refresh_pretend_station(force=True)
 
+        root.lift()
+        root.attributes("-topmost", True)
+        root.after(200, lambda: root.attributes("-topmost", False))
         self.root.after(1000, self.simulate_fuel)
         root.mainloop()
 
