@@ -6,11 +6,11 @@ class CarWeatherScreen:
     def __init__(self, root):
         self.root = root
         self.root.title("Driver Weather Assist")
-        self.root.geometry("480x640")
+        self.root.geometry("480x720")          # taller so nothing gets cut off
         self.root.configure(bg="#0d1117")
         self.root.resizable(False, False)
 
-        # Color palette (dark theme for night driving)
+        # Color palette
         self.bg = "#0d1117"
         self.card = "#161b22"
         self.text = "#e6edf3"
@@ -24,7 +24,7 @@ class CarWeatherScreen:
     def create_widgets(self):
         # ── Header ──────────────────────────────────────────────
         header = tk.Frame(self.root, bg=self.bg)
-        header.pack(fill="x", padx=20, pady=(18, 8))
+        header.pack(fill="x", padx=20, pady=(16, 6))
 
         tk.Label(
             header, text="ROUTE WEATHER",
@@ -41,10 +41,10 @@ class CarWeatherScreen:
         self.update_clock()
 
         # ── Main temperature card ───────────────────────────────
-        temp_card = tk.Frame(self.root, bg=self.card, padx=20, pady=18)
+        temp_card = tk.Frame(self.root, bg=self.card, padx=20, pady=16)
         temp_card.pack(fill="x", padx=16, pady=6)
 
-        # ★ Actual temperature (large number on top)
+        # Actual temperature
         self.actual_temp_label = tk.Label(
             temp_card, text="45°F",
             font=("Segoe UI", 36, "bold"),
@@ -88,12 +88,12 @@ class CarWeatherScreen:
         self.precip_box = self._stat_box(stats, "PRECIP", "65%")
         self.vis_box = self._stat_box(stats, "VISIBILITY", "4 mi")
 
-        # ── Visibility warning (hidden by default) ──────────────
-        self.warning_frame = tk.Frame(self.root, bg="#3d1a1a", padx=16, pady=10)
+        # ── Visibility warning (bigger) ─────────────────────────
+        self.warning_frame = tk.Frame(self.root, bg="#3d1a1a", padx=20, pady=14)
         self.warning_label = tk.Label(
             self.warning_frame,
             text="⚠  LOW VISIBILITY — Reduce speed",
-            font=("Segoe UI", 12, "bold"),
+            font=("Segoe UI", 13, "bold"),
             fg="#ff7b72", bg="#3d1a1a"
         )
         self.warning_label.pack()
@@ -104,7 +104,7 @@ class CarWeatherScreen:
             font=("Segoe UI", 11, "bold"),
             fg=self.muted, bg=self.bg
         )
-        route_header.pack(anchor="w", padx=20, pady=(18, 6))
+        route_header.pack(anchor="w", padx=20, pady=(16, 6))
 
         self.route_canvas = tk.Canvas(
             self.root, height=70, bg=self.card,
@@ -121,7 +121,7 @@ class CarWeatherScreen:
         self._legend_item(legend, "#d29922", "Crosswinds")
         self._legend_item(legend, "#238636", "Clear")
 
-        # ── Demo controls ───────────────────────────────────────
+        # ── Demo button ─────────────────────────────────────────
         btn_frame = tk.Frame(self.root, bg=self.bg)
         btn_frame.pack(side="bottom", fill="x", padx=16, pady=16)
 
@@ -131,7 +131,7 @@ class CarWeatherScreen:
             font=("Segoe UI", 11),
             bg="#21262d", fg=self.text,
             activebackground="#30363d", activeforeground=self.text,
-            relief="flat", padx=12, pady=8
+            relief="flat", padx=12, pady=10
         ).pack(fill="x")
 
     def _stat_box(self, parent, title, value):
@@ -160,7 +160,7 @@ class CarWeatherScreen:
 
     def load_demo_data(self):
         data = {
-            "actual": 45,               # ← actual temperature
+            "actual": 45,
             "icon": "🌧️",
             "feels_like": 42,
             "high": 48,
@@ -180,22 +180,17 @@ class CarWeatherScreen:
         self.root.after(80, lambda: self.draw_route(data["route"]))
 
     def update_display(self, data):
-        # Actual temperature
         self.actual_temp_label.config(text=f"{data['actual']}°F")
-
-        # Icon + feels-like + high/low
         self.icon_label.config(text=data["icon"])
         self.feels_label.config(text=f"Feels like {data['feels_like']}°F")
         self.high_low_label.config(text=f"H: {data['high']}°   L: {data['low']}°")
 
-        # Stats
         self.wind_box.config(text=f"{data['wind']} mph")
         self.precip_box.config(text=f"{data['precip']}%")
         self.vis_box.config(text=f"{data['visibility']} mi")
 
-        # Visibility warning
         if data["visibility"] < 4:
-            self.warning_frame.pack(fill="x", padx=16, pady=(8, 0))
+            self.warning_frame.pack(fill="x", padx=16, pady=(10, 4))
         else:
             self.warning_frame.pack_forget()
 
@@ -229,7 +224,6 @@ class CarWeatherScreen:
                 )
             x += seg_w
 
-        # start / end markers
         self.route_canvas.create_oval(4, 28, 16, 40, fill="#e6edf3", outline="")
         self.route_canvas.create_oval(width - 16, 28, width - 4, 40,
                                       fill="#e6edf3", outline="")
