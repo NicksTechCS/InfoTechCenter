@@ -6,7 +6,7 @@ class CarWeatherScreen:
     def __init__(self, root):
         self.root = root
         self.root.title("Driver Weather Assist")
-        self.root.geometry("480x720")          # taller so nothing gets cut off
+        self.root.geometry("480x720")
         self.root.configure(bg="#0d1117")
         self.root.resizable(False, False)
 
@@ -154,9 +154,10 @@ class CarWeatherScreen:
                  fg=self.muted, bg=self.bg).pack(side="left", padx=3)
 
     def update_clock(self):
-        now = datetime.now().strftime("%H:%M")
+        # 12-hour format with seconds and AM/PM
+        now = datetime.now().strftime("%I:%M:%S %p")
         self.time_label.config(text=now)
-        self.root.after(30000, self.update_clock)
+        self.root.after(1000, self.update_clock)
 
     def load_demo_data(self):
         data = {
